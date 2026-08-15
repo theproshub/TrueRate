@@ -116,17 +116,30 @@ Regex extraction pulls out every number in the text, including figures that were
 claims about CBL data. House style *requires* concrete illustrative examples — "a
 cookshop owner borrowing L$500,000" — and that figure matches no series by design.
 
-| Situation | Verdict |
-|-----------|---------|
-| Value equals a known value for a tagged series | pass |
-| Value falls in a tagged series' plausible band but equals no known value | **error** (`MISMATCH`) |
-| Value matches no tagged series at all | **warning** (`UNMATCHED`) |
-| Mnemonic in `macro_tags` not found in `cbl_series` | **warning** (`UNKNOWN_TAG`) |
+Matching uses **percentage difference** against every stored value in every tagged
+series, with the thresholds ported from the production MCP tool
+(`supabase/functions/truerate-mcp/index.ts:1648`) rather than invented here:
 
-"Plausible band" means the claim, after unit normalisation, lies within the observed
-min/max range of that series' stored values. A claim inside the band that matches no
-stored value is the signature of a wrong number — "13.1 percent" where the series holds
-13.11 — and blocks. A claim outside every band is treated as prose, not data.
+| Verdict | Condition | Severity |
+|---------|-----------|----------|
+| `EXACT` | < 0.05% from a stored value | pass |
+| `SUPPORTED` | < 1% | pass |
+| `UNIT_MATCH` | ×1000 ratio (article in billions, store in millions) | pass |
+| `CLOSE` | < 5% | **error** (`MISMATCH`) |
+| `MISMATCH` | < 50% | **error** (`MISMATCH`) |
+| `UNMATCHED` | nothing within 50% | **warning** |
+| `UNKNOWN_TAG` | mnemonic absent from `cbl_series` | **warning** |
+
+A claim near a stored value but not equal to it is the signature of a wrong number and
+blocks. A claim far from everything is treated as prose, not data.
+
+**Note on precision drift.** `13.1` against a stored `13.11` is a 0.076% difference and
+resolves to `SUPPORTED` — it passes. That is deliberate: claim matching is not the right
+instrument for precision drift, because a single article has nothing to compare against.
+E5 catches it across the catalog, which is where "4.5 percent" versus "4.50 percent"
+actually becomes visible.
+
+All thresholds live in one exported constant so the audit run can tune them in one place.
 
 **Evaluation order across multiple tagged series.** An article may tag several series,
 so a claim is resolved against all of them before a verdict is assigned, in this order:
