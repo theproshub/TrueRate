@@ -357,7 +357,7 @@ export default async function FinanceNewsPage({
             </div>
           </div>
 
-          {/* Explore more — emoji icons matching Market Women Mode */}
+          {/* Explore more */}
           <div className="rounded-xl bg-gray-50 border border-gray-200 p-5">
             <Heading level={6} as="h2" className="text-gray-900 uppercase tracking-[0.12em] mb-3">Explore More</Heading>
             <nav aria-label="Explore more sections">

@@ -44,7 +44,7 @@ export function TrendingPanel({ items = newsItems, popularItems }: { items?: New
           </Link>
         </div>
 
-        {/* Explore more — emoji icons matching Market Women Mode */}
+        {/* Explore more */}
         <div className="mt-5 rounded-xl bg-gray-50 border border-gray-200 p-4">
           <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-gray-900 mb-3">Explore More</h3>
           <nav aria-label="Explore more sections">
