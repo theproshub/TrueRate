@@ -42,3 +42,8 @@ next-env.d.ts
 
 # claude worktrees
 .claude/
+
+# cloudflare / opennext
+.open-next/
+.wrangler/
+.dev.vars

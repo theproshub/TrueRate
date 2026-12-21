@@ -37,6 +37,9 @@
   ],
   "exclude": [
     "node_modules",
+    "open-next.config.ts",
+    "cloudflare-worker.ts",
+    ".open-next",
     "clerk-nextjs",
     "supabase/functions"
   ]

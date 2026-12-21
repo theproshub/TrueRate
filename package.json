@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:cloudflare": "npm install --no-save --force @opennextjs/cloudflare@^1.21 wrangler@^4 && CLOUDFLARE=1 opennextjs-cloudflare build",
+    "deploy:cloudflare": "opennextjs-cloudflare deploy",
     "start": "next start",
     "lint": "eslint .",
     "lint:editorial": "node scripts/lint-editorial.mjs",
