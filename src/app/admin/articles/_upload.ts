@@ -1,6 +1,5 @@
 'use server';
 
-import sharp from 'sharp';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { requireAdmin } from '@/lib/auth/admin';
 
@@ -32,7 +31,29 @@ export interface UploadResult {
  * 5. High-quality WebP (q92) — visually lossless, ~50% smaller than PNG
  * 6. Strip EXIF/ICC for privacy
  */
-async function processHeroImage(buffer: Buffer): Promise<Buffer> {
+type Sharp = typeof import('sharp');
+
+/**
+ * sharp is a native Node library. It runs on a Node server but not on
+ * Cloudflare Workers, so it is loaded at run time instead of bundled: the
+ * import name is a variable and the bundler is told to leave it alone. On
+ * Cloudflare the import fails and this returns null.
+ */
+async function loadSharp(): Promise<Sharp | null> {
+  const name = 'sharp';
+  try {
+    const mod = (await import(/* turbopackIgnore: true */ /* webpackIgnore: true */ name)) as {
+      default?: Sharp;
+    };
+    return mod.default ?? (mod as unknown as Sharp);
+  } catch {
+    return null;
+  }
+}
+
+async function processHeroImage(buffer: Buffer): Promise<Buffer | null> {
+  const sharp = await loadSharp();
+  if (!sharp) return null;
   return sharp(buffer)
     .rotate()
     .flatten({ background: '#ffffff' })
@@ -45,6 +66,14 @@ async function processHeroImage(buffer: Buffer): Promise<Buffer> {
     .withMetadata({})
     .toBuffer();
 }
+
+const EXTENSION: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/avif': 'avif',
+  'image/gif': 'gif',
+};
 
 /**
  * Upload a hero image to Supabase Storage. Preserves source resolution
@@ -64,9 +93,9 @@ export async function uploadArticleImage(formData: FormData): Promise<UploadResu
     return { error: `Unsupported type: ${file.type || 'unknown'}. Use JPEG, PNG, WebP, AVIF, or GIF.` };
   }
 
-  let processed: Buffer;
+  const raw = Buffer.from(await file.arrayBuffer());
+  let processed: Buffer | null;
   try {
-    const raw = Buffer.from(await file.arrayBuffer());
     processed = await processHeroImage(raw);
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
@@ -74,11 +103,18 @@ export async function uploadArticleImage(formData: FormData): Promise<UploadResu
     return { error: `Image processing failed: ${msg}` };
   }
 
-  const path = `heroes/${crypto.randomUUID()}.webp`;
+  // Without sharp (Cloudflare), the file is stored as uploaded: already
+  // checked for type and size above, but not resized, converted or stripped.
+  const body = processed ?? raw;
+  const contentType = processed ? 'image/webp' : file.type;
+  const extension = processed ? 'webp' : EXTENSION[file.type];
+  if (!processed) console.warn('[upload] sharp unavailable; storing the original image');
+
+  const path = `heroes/${crypto.randomUUID()}.${extension}`;
 
   const admin = createAdminClient();
-  const { error } = await admin.storage.from(BUCKET).upload(path, processed, {
-    contentType: 'image/webp',
+  const { error } = await admin.storage.from(BUCKET).upload(path, body, {
+    contentType,
     cacheControl: '31536000',
     upsert: false,
   });
