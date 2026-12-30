@@ -23,8 +23,10 @@
     "NEXT_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_TuAUFRUWWu500-RovPKXYw_Kb1UOoip"
   },
   "keep_vars": true,
-  // Pull request previews. They get no secrets, so admin and jobs do not work.
+  // Pull request previews inherit nothing from above. They get no secrets, so
+  // admin and jobs do not work there.
   "previews": {
+    "cache": { "enabled": true },
     "vars": {
       "NEXT_PUBLIC_SUPABASE_URL": "https://xryhgfpudlpcxgpsytcc.supabase.co",
       "NEXT_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_TuAUFRUWWu500-RovPKXYw_Kb1UOoip"
