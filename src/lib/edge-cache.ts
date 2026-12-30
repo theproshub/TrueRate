@@ -30,7 +30,13 @@ const PUBLIC_PAGES = new Set([
 ]);
 
 /** Public JSON routes. Each sets its own s-maxage, but only on good data. */
-const PUBLIC_API = new Set(['/api/rates', '/api/indicators', '/api/commodities', '/api/feed']);
+const PUBLIC_API = new Set([
+  '/api/rates',
+  '/api/indicators',
+  '/api/commodities',
+  '/api/feed',
+  '/api/news',
+]);
 
 function pageTtl(pathname: string): number | null {
   if (PUBLIC_PAGES.has(pathname)) return PAGE_TTL;

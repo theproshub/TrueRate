@@ -42,6 +42,8 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json(
     { items },
-    { headers: { 'Cache-Control': 'no-store' } },
+    // Every page loads this list for the header search, so let the CDN keep it
+    // briefly. Admin saves purge it (src/lib/edge-cache.ts).
+    { headers: { 'Cache-Control': 'public, s-maxage=120' } },
   );
 }

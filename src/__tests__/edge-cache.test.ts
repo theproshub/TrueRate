@@ -11,7 +11,7 @@ describe('edgeCachePolicy', () => {
     (path) => expect(edgeCachePolicy(req(path), html())).toMatch(/^public, max-age=\d+, stale-while-revalidate=600$/),
   );
 
-  it.each(['/admin', '/admin/articles', '/saved', '/watchlist', '/sign-in', '/auth/callback', '/api/views', '/api/news', '/api/cron/sync-cbl', '/unknown'])(
+  it.each(['/admin', '/admin/articles', '/saved', '/watchlist', '/sign-in', '/auth/callback', '/api/views', '/api/cron/sync-cbl', '/unknown'])(
     'never stores %s',
     (path) => expect(edgeCachePolicy(req(path), html())).toBe('no-store'),
   );
