@@ -14,6 +14,9 @@
   // Serve public pages from Cloudflare's cache instead of querying Supabase on
   // every visit. What may be stored is decided in src/lib/edge-cache.ts.
   "cache": { "enabled": true },
+  // Lets Cloudflare build a preview for each pull request. Production secrets
+  // are not listed here, so previews run without them.
+  "previews": {},
   // Replaces the Vercel crons in vercel.ts (times are UTC, same as Vercel).
   "triggers": {
     "crons": ["0 6 * * *", "30 22 * * *", "5 6 * * *"]
