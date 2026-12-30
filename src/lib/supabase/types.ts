@@ -195,6 +195,9 @@ export type Database = {
           hero_alt: string | null
           hero_image: string | null
           id: string
+          macro_tags: string[]
+          needs_refresh: boolean
+          refresh_reason: string | null
           published_at: string | null
           slug: string
           source_name: string | null
@@ -213,6 +216,9 @@ export type Database = {
           hero_alt?: string | null
           hero_image?: string | null
           id?: string
+          macro_tags?: string[]
+          needs_refresh?: boolean
+          refresh_reason?: string | null
           published_at?: string | null
           slug: string
           source_name?: string | null
@@ -231,6 +237,9 @@ export type Database = {
           hero_alt?: string | null
           hero_image?: string | null
           id?: string
+          macro_tags?: string[]
+          needs_refresh?: boolean
+          refresh_reason?: string | null
           published_at?: string | null
           slug?: string
           source_name?: string | null
@@ -398,6 +407,45 @@ export type Database = {
             referencedColumns: ["mnemonic"]
           },
         ]
+      }
+      cbl_releases: {
+        Row: {
+          detail: string | null
+          detected_at: string
+          id: string
+          kind: string
+          mnemonic: string
+          new_value: number | null
+          old_value: number | null
+          period_date: string | null
+          period_label: string | null
+          run_id: string
+        }
+        Insert: {
+          detail?: string | null
+          detected_at?: string
+          id?: string
+          kind: string
+          mnemonic: string
+          new_value?: number | null
+          old_value?: number | null
+          period_date?: string | null
+          period_label?: string | null
+          run_id: string
+        }
+        Update: {
+          detail?: string | null
+          detected_at?: string
+          id?: string
+          kind?: string
+          mnemonic?: string
+          new_value?: number | null
+          old_value?: number | null
+          period_date?: string | null
+          period_label?: string | null
+          run_id?: string
+        }
+        Relationships: []
       }
       cbl_series: {
         Row: {
@@ -854,6 +902,30 @@ export type Database = {
           sparkline?: Json
           ticker?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      newsletter_subscribers: {
+        Row: {
+          created_at: string | null
+          email: string
+          id: string
+          source: string
+          user_agent: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          email: string
+          id?: string
+          source?: string
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          email?: string
+          id?: string
+          source?: string
+          user_agent?: string | null
         }
         Relationships: []
       }
