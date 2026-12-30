@@ -11,6 +11,27 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  // Serve public pages from Cloudflare's cache instead of querying Supabase on
+  // every visit. What may be stored is decided in src/lib/edge-cache.ts.
+  "cache": { "enabled": true },
+  // Public values, also sent to every browser. They must be listed here: a
+  // deploy deletes plain variables that exist only in the dashboard, and
+  // src/lib/env.ts makes every page fail without these two. Secrets
+  // (SUPABASE_SERVICE_ROLE_KEY, CRON_SECRET) stay in the dashboard.
+  "vars": {
+    "NEXT_PUBLIC_SUPABASE_URL": "https://xryhgfpudlpcxgpsytcc.supabase.co",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_TuAUFRUWWu500-RovPKXYw_Kb1UOoip"
+  },
+  "keep_vars": true,
+  // Pull request previews inherit nothing from above. They get no secrets, so
+  // admin and jobs do not work there.
+  "previews": {
+    "cache": { "enabled": true },
+    "vars": {
+      "NEXT_PUBLIC_SUPABASE_URL": "https://xryhgfpudlpcxgpsytcc.supabase.co",
+      "NEXT_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_TuAUFRUWWu500-RovPKXYw_Kb1UOoip"
+    }
+  },
   // Replaces the Vercel crons in vercel.ts (times are UTC, same as Vercel).
   "triggers": {
     "crons": ["0 6 * * *", "30 22 * * *", "5 6 * * *"]
