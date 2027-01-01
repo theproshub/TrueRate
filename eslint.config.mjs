@@ -7,7 +7,9 @@ import { defineConfig } from "eslint/config";
 
 export default defineConfig([
   // Don't lint build output / generated files (keeps lint signal on real source only).
-  { ignores: ["**/.next/**", "**/out/**", "**/build/**", "**/dist/**", "next-env.d.ts", "**/*.min.js"] },
+  // .open-next/ and .wrangler/ are the Cloudflare build and local Wrangler state:
+  // tens of MB of bundled JS that runs ESLint out of memory.
+  { ignores: ["**/.next/**", "**/.open-next/**", "**/.wrangler/**", "**/out/**", "**/build/**", "**/dist/**", "next-env.d.ts", "**/*.min.js"] },
 
   { files: ["**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}"], plugins: { js }, extends: ["js/recommended"], languageOptions: { globals: globals.browser } },
 

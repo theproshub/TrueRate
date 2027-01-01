@@ -1,14 +1,15 @@
 // Daily feed card generation — shared job logic.
 //
-// Runs from the Vercel route and the droplet runner. No `next/*` imports:
-// cache invalidation belongs to the caller.
+// Runs from its /api/cron/* route (scheduled by JobWorkflow on Cloudflare) and
+// from the manual runner (src/lib/jobs/run.ts). No `next/*` imports: cache
+// invalidation belongs to the caller.
 //
 // Unlike the other two jobs this one INSERTs rather than upserts, so a double
 // run creates duplicate cards. The 30-minute guard below is the only thing
 // preventing that — treat it as load-bearing.
 //
-// Off Vercel this needs AI_GATEWAY_API_KEY: on-platform the AI Gateway
-// authenticates via OIDC, which does not exist on the droplet.
+// This needs AI_GATEWAY_API_KEY: only on Vercel could the AI Gateway
+// authenticate by OIDC instead, and TrueRate now runs on Cloudflare.
 
 import { generateObject } from 'ai';
 import { feedAdminClient } from '@/lib/feed/db';
@@ -49,9 +50,6 @@ export interface GenerateFeedResult {
   status: 'success' | 'partial' | 'skipped';
   detail: Record<string, unknown>;
 }
-
-/** Cache tags to invalidate after a successful run — see /api/revalidate. */
-export const GENERATE_FEED_REVALIDATE_TAGS = ['feed'] as const;
 
 function hoursFromNow(h: number): string {
   return new Date(Date.now() + h * 3600_000).toISOString();

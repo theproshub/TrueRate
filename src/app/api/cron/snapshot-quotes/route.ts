@@ -5,8 +5,8 @@ import { snapshotQuotes } from '@/lib/jobs/snapshot-quotes';
 /**
  * GET /api/cron/snapshot-quotes
  *
- * Manual/on-demand trigger. The scheduled run is a systemd timer on the
- * droplet (see infra/systemd/); the job itself lives in
+ * Scheduled daily by JobWorkflow (cloudflare-worker.ts), which also alerts on
+ * failure; callable by hand with the secret. The job itself lives in
  * src/lib/jobs/snapshot-quotes.ts so both callers share one implementation.
  *
  * Auth: Authorization: Bearer <CRON_SECRET>.

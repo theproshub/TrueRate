@@ -32,9 +32,35 @@
       "NEXT_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_TuAUFRUWWu500-RovPKXYw_Kb1UOoip"
     }
   },
-  // Replaces the Vercel crons in vercel.ts (times are UTC, same as Vercel).
+  // Scheduled jobs (UTC). Each trigger starts a JobWorkflow instance; the cron →
+  // job map is JOB_SCHEDULES in src/lib/jobs/workflow.ts, and a test keeps the
+  // two in step. These replaced the droplet's systemd timers.
   "triggers": {
     "crons": ["0 6 * * *", "30 22 * * *", "5 6 * * *"]
   },
+  // Next.js page cache (open-next.config.ts). Deliberately absent from
+  // "previews", so a preview can never write pages into production's cache.
+  // The bucket must exist before deploy: wrangler r2 bucket create truerate-inc-cache
+  "r2_buckets": [
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "truerate-inc-cache" }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" },
+      { "name": "NEXT_TAG_CACHE_DO_SHARDED", "class_name": "DOShardedTagCache" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["DOQueueHandler", "DOShardedTagCache"] }
+  ],
+  // The revalidation queue re-renders stale pages by calling this Worker.
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "truerate" }],
+  "workflows": [
+    { "name": "truerate-jobs", "binding": "JOB_WORKFLOW", "class_name": "JobWorkflow" }
+  ],
+  // CPU per invocation and per Workflow step (default 30s, max 5 min on the
+  // paid plan). sync-cbl parses ~366 series and diffs a ~44k-row index in one
+  // step, so it gets the ceiling. Time spent waiting on the network is free.
+  "limits": { "cpu_ms": 300000 },
   "observability": { "enabled": true }
 }

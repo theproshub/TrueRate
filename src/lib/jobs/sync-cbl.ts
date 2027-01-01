@@ -1,9 +1,9 @@
 // CBL Statistics sync — shared job logic.
 //
-// Runs in two places: the Vercel cron route (src/app/api/cron/sync-cbl/route.ts)
-// and the droplet runner (src/lib/jobs/run.ts). Nothing here may import from
-// `next/*` — the droplet has no Next runtime. Cache invalidation is the
-// caller's responsibility, not this module's.
+// Runs in two places: the cron route (src/app/api/cron/sync-cbl/route.ts),
+// which JobWorkflow schedules on Cloudflare, and the manual runner
+// (src/lib/jobs/run.ts). Nothing here may import from `next/*`: the manual
+// runner has no Next runtime. Cache invalidation is the caller's job.
 //
 // Env required: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
 
@@ -64,9 +64,6 @@ export interface SyncCblResult {
   detection_error?: string;
 }
 
-/** Cache tags to invalidate after a successful run — see /api/revalidate. */
-export const SYNC_CBL_REVALIDATE_TAGS = ['rates', 'indicators'] as const;
-
 // Flatten the nested catalog tree into a flat list of (databank, mnemonic).
 // Every node is itself a series (parents carry data too), so we don't filter to leaves.
 function flatten(catalog: Catalog): SeriesRef[] {
@@ -117,11 +114,10 @@ async function pool<T>(items: T[], n: number, fn: (t: T) => Promise<void>) {
 /**
  * Scrape every CBL series from the DataWarehouse portal and upsert it into
  * `cbl_series` / `cbl_observations`. Both writes are upserts, so running this
- * twice against the same data is a no-op — safe to schedule in two places
- * during the Vercel-to-droplet transition.
+ * twice against the same data is a no-op, which is why JobWorkflow may retry it.
  *
- * `onProgress` exists so the droplet can stream progress to journald; a scrape
- * of ~366 series is otherwise silent for minutes.
+ * `onProgress` exists so the manual runner can stream progress; a scrape of
+ * ~366 series is otherwise silent for minutes.
  */
 export async function syncCbl(
   onProgress: (message: string) => void = () => {},
