@@ -2,11 +2,30 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
-import { currentUserId } from '@/lib/saved-articles';
+import { currentUserId, isArticleSaved } from '@/lib/saved-articles';
 
 export type SavedActionResult =
   | { ok: true; saved: boolean }
   | { ok: false; reason: 'unauthenticated' | 'error' };
+
+export type SavedState = { authed: boolean; saved: boolean };
+
+/**
+ * The signed-in reader's saved state for one article, fetched by the save
+ * button after the page loads. Article pages are edge-cached for everyone, so
+ * this must never be rendered into their HTML. Server actions are POSTs, which
+ * the edge cache never stores.
+ *
+ * Resolves null when the state cannot be read, so the button can keep working
+ * (toggleSavedArticle is authoritative) instead of assuming "signed out".
+ */
+export async function getSavedState(articleId: string): Promise<SavedState | null> {
+  try {
+    return await isArticleSaved(articleId);
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Toggle whether the signed-in user has saved an article.

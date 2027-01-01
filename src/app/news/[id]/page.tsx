@@ -12,7 +12,6 @@ import { TrendingPanel, RightRail } from '@/components/NewsSidebars';
 import { Heading, Text } from '@/components/ui';
 import { publicClient } from '@/lib/supabase/public';
 import { renderMarkdown } from '@/lib/markdown';
-import { isArticleSaved } from '@/lib/saved-articles';
 import SaveArticleButton from '@/components/SaveArticleButton';
 import ViewTracker from '@/components/ViewTracker';
 import { ArticleJsonLd } from '@/components/JsonLd';
@@ -195,8 +194,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ id: st
               <div className="mb-6">
                 <SaveArticleButton
                   articleId={item.id}
-                  initialSaved={false}
-                  authed={false}
+                  savable={false}
                   returnTo={`/news/${item.id}`}
                 />
               </div>
@@ -321,14 +319,14 @@ async function DbArticleView({ article }: { article: DbArticle }) {
   const bodyHtml      = renderMarkdown(article.body);
   const dateIso       = article.published_at ?? article.updated_at;
 
-  // Fetch related articles, more stories, and saved state in parallel.
-  // category_id is now included in the article SELECT, eliminating the
-  // extra categories lookup that previously created a waterfall.
+  // Fetch related articles and more stories in parallel. category_id is in
+  // the article SELECT, so there is no extra categories lookup. The reader's
+  // saved state is NOT read here: this page is edge-cached for everyone, so
+  // SaveArticleButton loads it in the browser.
   const categoryId = article.category_id;
 
-  const [related, { authed, saved }, popularItems] = await Promise.all([
+  const [related, popularItems] = await Promise.all([
     fetchRelatedDbArticles(categoryId, article.id, 3),
-    isArticleSaved(article.id),
     getPopularNewsItems(),
   ]);
   const moreStories = await fetchMoreDbArticles(
@@ -439,8 +437,6 @@ async function DbArticleView({ article }: { article: DbArticle }) {
               <div className="mt-8 mb-6">
                 <SaveArticleButton
                   articleId={article.id}
-                  initialSaved={saved}
-                  authed={authed}
                   returnTo={`/news/${article.slug}`}
                 />
               </div>

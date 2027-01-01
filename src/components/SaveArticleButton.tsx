@@ -1,49 +1,92 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { toggleSavedArticle } from '@/app/news/saved-actions';
+import { getSavedState, toggleSavedArticle } from '@/app/news/saved-actions';
+import { hasSupabaseSession } from '@/lib/supabase/session-cookie';
 
 interface Props {
   /** articles.id — the FK target for saved_articles. */
   articleId: string;
-  /** Server-resolved initial state for the signed-in user. */
-  initialSaved: boolean;
-  /** Whether a session exists; signed-out clicks route to sign-in. */
-  authed: boolean;
   /** Where to return after sign-in (e.g. the article path). */
   returnTo: string;
+  /** False for articles that are not in the database (seed fallbacks). */
+  savable?: boolean;
 }
 
 /**
  * Save / unsave toggle for a DB-backed article. Styled for LIGHT surfaces
  * (article pages) using brand-accent-ink, which meets AA on white.
  *
+ * The reader's state loads in the browser, never on the server: article pages
+ * are edge-cached and shared by every visitor, so server-rendered state would
+ * leak one reader's session into everyone's copy. Until it loads the button
+ * shows "Save" — the same for everyone. Signed-out readers (no session cookie)
+ * never make the request.
+ *
  * Accessibility: 44px min target, visible focus ring, aria-pressed reflects
- * saved state, the icon fills (outline → solid) so colour is not the only
- * signal, and an aria-live region announces state changes to screen readers.
+ * saved state once known, the icon fills (outline → solid) so colour is not the
+ * only signal, and an aria-live region announces the result of a click.
  */
-export default function SaveArticleButton({ articleId, initialSaved, authed, returnTo }: Props) {
+export default function SaveArticleButton({ articleId, returnTo, savable = true }: Props) {
   const router = useRouter();
-  const [saved, setSaved] = useState(initialSaved);
+  /** null until known. */
+  const [authed, setAuthed] = useState<boolean | null>(null);
+  const [saved, setSaved] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
   const [pending, startTransition] = useTransition();
+  /** Set once the reader clicks, so a late load cannot overwrite their choice. */
+  const touched = useRef(false);
+
+  useEffect(() => {
+    let live = true;
+    const signedIn = savable && hasSupabaseSession(document.cookie);
+    const load: Promise<Awaited<ReturnType<typeof getSavedState>>> = signedIn
+      ? getSavedState(articleId)
+      : Promise.resolve({ authed: false, saved: false });
+
+    load
+      .then((state) => {
+        // Unreadable: stay unknown; a click still works (the toggle decides).
+        if (!live || !state) return;
+        setAuthed(state.authed);
+        if (!touched.current) setSaved(state.saved);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [articleId, savable]);
+
+  function toSignIn() {
+    router.push(`/sign-in?next=${encodeURIComponent(returnTo)}`);
+  }
 
   function onClick() {
-    if (!authed) {
-      router.push(`/sign-in?next=${encodeURIComponent(returnTo)}`);
+    if (authed === false) {
+      toSignIn();
       return;
     }
-    const next = !saved;
-    setSaved(next); // optimistic
+    touched.current = true;
+    const before = saved;
+    // Optimistic only when we know there is a session.
+    if (authed) setSaved(!before);
     setFailed(false);
     startTransition(async () => {
       const res = await toggleSavedArticle(articleId);
-      if (!res.ok) {
-        setSaved(!next); // roll back
-        setFailed(true);
-      } else {
+      if (res.ok) {
+        setAuthed(true);
         setSaved(res.saved);
+        setAnnouncement(res.saved ? 'Article saved to your account.' : 'Article removed from saved.');
+        return;
+      }
+      setSaved(before); // roll back
+      if (res.reason === 'unauthenticated') {
+        setAuthed(false);
+        toSignIn();
+      } else {
+        setFailed(true);
       }
     });
   }
@@ -80,7 +123,7 @@ export default function SaveArticleButton({ articleId, initialSaved, authed, ret
       </button>
 
       <span role="status" aria-live="polite" className="sr-only">
-        {saved ? 'Article saved to your account.' : 'Article removed from saved.'}
+        {announcement}
       </span>
 
       {failed && (
