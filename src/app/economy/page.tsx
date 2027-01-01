@@ -113,10 +113,6 @@ export default async function EconomyPage() {
     getDashboardIndicators(),
   ]);
 
-  // The snapshot is captioned "Source: World Bank", so exclude the
-  // administered CBL policy rate (a Central Bank figure) from this list.
-  const wbIndicators = indicators.filter((ind) => ind.key !== 'CBL_RATE');
-
   const hero = articles[0] ?? null;
   const topStories = articles.slice(1, 4);
   const grid = articles.slice(4);

@@ -89,11 +89,14 @@ async function main() {
       console.log(`#${slug}\n   - ${oldTitle}\n   + ${n.title}`);
     }
 
-    if (DRY_RUN) { titleChanged ? updated++ : unchanged++; continue; }
+    if (DRY_RUN) {
+      if (titleChanged) updated++; else unchanged++;
+      continue;
+    }
 
     const { error } = await supabase.from('articles').update(patch).eq('slug', slug);
     if (error) throw new Error(`update #${slug} failed: ${error.message}`);
-    titleChanged ? updated++ : unchanged++;
+    if (titleChanged) updated++; else unchanged++;
   }
 
   console.log(`\n${DRY_RUN ? 'Would update' : 'Updated'}: ${updated} title(s) changed, ${unchanged} unchanged.`);

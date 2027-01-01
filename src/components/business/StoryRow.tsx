@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { NewsThumbnail } from '@/components/NewsThumbnail';
-import { getCatColor } from '@/lib/category-colors';
 import SourceLabel from './SourceLabel';
 
 type Props = {

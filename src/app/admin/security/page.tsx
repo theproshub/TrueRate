@@ -19,8 +19,7 @@ export default function SecurityPage() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    loadFactors();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    loadFactors(); // once, on mount
   }, []);
 
   async function loadFactors() {

@@ -17,7 +17,7 @@ export function newsFeed(ids: string[]): NewsItem[] {
     .filter((n): n is NewsItem => n !== undefined);
 }
 
-export function timeAgo(dateStr: string, _now: number = Date.now()): string {
+export function timeAgo(dateStr: string): string {
   const d = new Date(dateStr);
   if (isNaN(d.getTime())) return dateStr;
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];

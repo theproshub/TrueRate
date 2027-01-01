@@ -18,7 +18,7 @@ type Props = {
 const focusRing =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A0A0A] focus-visible:ring-offset-1';
 
-export default function StoryCard({ category, categorySlug, title, source, time, href, image, horizontal = false }: Props) {
+export default function StoryCard({ category, categorySlug, title, source, href, image, horizontal = false }: Props) {
   if (horizontal) {
     return (
       <article>
