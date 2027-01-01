@@ -16,11 +16,16 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Each gate runs even when an earlier one fails, so one failure cannot
+      # hide another: the job still fails, but every result is reported.
       - name: Type check
         run: npx tsc --noEmit
       - name: Lint
+        if: ${{ !cancelled() }}
         run: npx eslint .
       - name: Editorial lint
+        if: ${{ !cancelled() }}
         run: node scripts/lint-editorial.mjs
       - name: Test
+        if: ${{ !cancelled() }}
         run: npx vitest run

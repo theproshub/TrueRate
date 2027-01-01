@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { newsItems } from '@/data/news';
 import type { NewsItem } from '@/lib/types';
 import { NewsThumbnail } from '@/components/NewsThumbnail';

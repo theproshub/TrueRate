@@ -61,7 +61,7 @@ describe('renderMarkdown strips script injection', () => {
     ['link stylesheet exfil', '<link rel="stylesheet" href="https://evil.example/x.css">'],
     ['style tag', '<style>body{background:url("https://evil.example/exfil")}</style>'],
     ['inline style attribute', '<div style="background:url(https://evil.example)">x</div>'],
-    ['script-in-attribute breakout', '<img src="x" alt="\"><script>alert(1)</script>">'],
+    ['script-in-attribute breakout', '<img src="x" alt=""><script>alert(1)</script>">'],
     ['mXSS math/annotation-xml', '<math><annotation-xml encoding="text/html"><script>alert(1)</script></annotation-xml></math>'],
     ['mutation via noscript', '<noscript><p title="</noscript><img src=x onerror=alert(1)>">'],
     ['closing script inside markdown code fence text', '</script><script>alert(1)</script>'],

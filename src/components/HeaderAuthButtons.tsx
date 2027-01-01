@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { createClient, type User } from '@/lib/supabase/client';
 
 function SignedOutButtons({ isLight }: { isLight: boolean }) {
@@ -84,7 +84,6 @@ function SignedInButtons({
 }
 
 export default function HeaderAuthButtons() {
-  const pathname = usePathname();
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [loaded, setLoaded] = useState(false);

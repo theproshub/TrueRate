@@ -7,12 +7,31 @@ import { defineConfig } from "eslint/config";
 
 export default defineConfig([
   // Don't lint build output / generated files (keeps lint signal on real source only).
-  { ignores: ["**/.next/**", "**/out/**", "**/build/**", "**/dist/**", "next-env.d.ts", "**/*.min.js"] },
+  // .open-next/ and .wrangler/ are the Cloudflare build and local Wrangler state:
+  // tens of MB of bundled JS that runs ESLint out of memory.
+  { ignores: ["**/.next/**", "**/.open-next/**", "**/.wrangler/**", "**/out/**", "**/build/**", "**/dist/**", "next-env.d.ts", "**/*.min.js"] },
 
   { files: ["**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}"], plugins: { js }, extends: ["js/recommended"], languageOptions: { globals: globals.browser } },
 
+  // The admin social-cards design handoff: a reference prototype that assumes
+  // its own runtime globals. Not app code, never bundled.
+  { ignores: ["design_handoff_admin_social_cards/**"] },
+
   // Node scripts and root config files run in Node, not the browser.
   { files: ["scripts/**/*.{js,mjs,cjs}", "*.{js,mjs,cjs,ts}"], languageOptions: { globals: globals.node } },
+
+  // Claude Code hooks run under `node`; their tests run under Vitest with
+  // `globals: true` (vitest.config.ts), so describe/it/expect are not imported.
+  { files: [".claude/hooks/**/*.mjs"], languageOptions: { globals: globals.node } },
+  {
+    files: [".claude/hooks/**/*.test.mjs"],
+    languageOptions: {
+      globals: {
+        describe: "readonly", it: "readonly", test: "readonly", expect: "readonly", vi: "readonly",
+        beforeAll: "readonly", afterAll: "readonly", beforeEach: "readonly", afterEach: "readonly",
+      },
+    },
+  },
   tseslint.configs.recommended,
   pluginReact.configs.flat.recommended,
 
