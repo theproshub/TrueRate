@@ -39,4 +39,49 @@ describe('claim-guard evaluate', () => {
     const w = evaluate([user('go'), asst([say('open http://localhost:3000 to check')])]);
     expect(w).toEqual([]);
   });
+
+  // The Stop hook's own feedback is recorded as attachments plus a
+  // stop_hook_summary system entry, never as a user message. Without a new
+  // boundary there, every continuation re-scanned the same earlier text and
+  // re-flagged it, looping until the user typed something.
+  const hookFeedback = () => [
+    { type: 'attachment', attachment: { type: 'hook_additional_context' } },
+    { type: 'system', subtype: 'stop_hook_summary' },
+  ];
+
+  it('does not re-flag text from before its own last run', () => {
+    const w = evaluate([
+      user('open the PR'),
+      asst([say('Opened https://data.imf.org/x')]),
+      ...hookFeedback(),
+      asst([say('Noted — waiting for your reply.')]),
+    ]);
+    expect(w).toEqual([]);
+  });
+
+  it('still flags new unverified text written after its last run', () => {
+    const w = evaluate([
+      user('open the PR'),
+      asst([say('ok')]),
+      ...hookFeedback(),
+      asst([say('See https://data.imf.org/x for the figure.')]),
+    ]);
+    expect(w.some((s) => /type 3/.test(s))).toBe(true);
+  });
+
+  it('accepts a gh command as verification for github.com links', () => {
+    const w = evaluate([
+      user('open the PR'),
+      asst([bash('gh pr view 10 --json url'), say('PR: https://github.com/theproshub/TrueRate/pull/10')]),
+    ]);
+    expect(w).toEqual([]);
+  });
+
+  it('does not let gh verify a non-GitHub link', () => {
+    const w = evaluate([
+      user('cite it'),
+      asst([bash('gh pr view 10'), say('See https://github.com/x and https://data.imf.org/x')]),
+    ]);
+    expect(w.some((s) => /type 3/.test(s))).toBe(true);
+  });
 });
