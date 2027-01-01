@@ -31,7 +31,8 @@ export interface UploadResult {
  * 5. High-quality WebP (q92) — visually lossless, ~50% smaller than PNG
  * 6. Strip EXIF/ICC for privacy
  */
-type Sharp = typeof import('sharp');
+/** sharp ≥0.35 ships ESM types with the constructor as the default export. */
+type Sharp = (typeof import('sharp'))['default'];
 
 /**
  * sharp is a native Node library. It runs on a Node server but not on
