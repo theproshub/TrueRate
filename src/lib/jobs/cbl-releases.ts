@@ -1,5 +1,6 @@
-// CBL warehouse release detection. Runs inside sync-cbl on the droplet.
-// Nothing here may import from `next/*` — there is no Next runtime there.
+// CBL warehouse release detection. Runs inside sync-cbl. Nothing here may
+// import from `next/*`: the manual runner (run.ts) has no Next runtime, and the
+// Cloudflare Worker bundles formatReleaseNotice outside the Next build.
 //
 // Design: docs/superpowers/specs/2026-08-13-cbl-release-monitoring-design.md
 

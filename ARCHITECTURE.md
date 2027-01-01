@@ -68,7 +68,7 @@ The `truerate-mcp` Supabase edge function exposes CBL data as read-only MCP tool
 
 ## Deployment
 
-- **Platform:** Vercel (Fluid Compute)
-- **Branch strategy:** `develop` → production via `vercel deploy --prod`
+- **Platform:** Cloudflare Workers, Next.js via OpenNext (`wrangler.jsonc`, `cloudflare-worker.ts`)
+- **Branch strategy:** `main` is production (`npm run build:cloudflare`, `npm run deploy:cloudflare`)
 - **Database:** Supabase (hosted), migrations in `supabase/migrations/`
-- **Crons:** Three Vercel crons defined in `vercel.json`
+- **Scheduled jobs:** Three Cloudflare cron triggers, each starting a `JobWorkflow` instance that calls its `/api/cron/*` route, then revalidates, posts CBL release notices and alerts failures to `JOB_ALERT_WEBHOOK_URL` (rules in `src/lib/jobs/workflow.ts`)

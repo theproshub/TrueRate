@@ -1,7 +1,8 @@
 // End-of-day quote snapshot — shared job logic.
 //
-// Runs from the Vercel route and the droplet runner. No `next/*` imports:
-// cache invalidation belongs to the caller.
+// Runs from its /api/cron/* route (scheduled by JobWorkflow on Cloudflare) and
+// from the manual runner (src/lib/jobs/run.ts). No `next/*` imports: cache
+// invalidation belongs to the caller.
 //
 // Persists ONE real end-of-day close per tracked symbol into `quotes_daily`,
 // building the price/FX time-series forward over time (quotes_daily started
@@ -32,9 +33,6 @@ export interface SnapshotQuotesResult {
   date: string;
   detail: Record<string, unknown>;
 }
-
-/** Cache tags to invalidate after a successful run — see /api/revalidate. */
-export const SNAPSHOT_QUOTES_REVALIDATE_TAGS = ['rates', 'commodities'] as const;
 
 /**
  * Throws on infrastructure failure (symbol lookup, upsert). Returns
